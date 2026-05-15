@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>MONOFOOT | Статистика игроков и турниры</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Poppins', -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+            background-color: #0a0a0a;
+            color: #eee;
+            line-height: 1.6;
+        }
+
+        h1, h2, h3 {
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Хедер */
+        .header {
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #aaa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.02em;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 16px;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.4);
+            padding: 8px 20px;
+            border-radius: 40px;
+            color: white;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-outline:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: white;
+        }
+
+        /* Герой */
+        .hero {
+            padding: 80px 0;
+            background: radial-gradient(circle at 20% 30%, #1a2a2a, #050505);
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+        .hero p {
+            font-size: 1.2rem;
+            color: #ccc;
+            max-width: 700px;
+            margin: 0 auto 32px;
+        }
+
+        .btn-primary {
+            background: white;
+            color: black;
+            padding: 12px 32px;
+            border-radius: 40px;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-primary:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 20px -5px rgba(255,255,255,0.2);
+        }
+
+        /* Блок статистики (ТОП игроков) */
+        .stats-section {
+            background: linear-gradient(135deg, #0e1217, #080b0e);
+            border-radius: 32px;
+            padding: 32px 24px;
+            margin: 40px 0;
+            border: 1px solid #222;
+        }
+        .stats-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+            gap: 16px;
+        }
+        .stats-title {
+            font-size: 1.8rem;
+            letter-spacing: -0.01em;
+        }
+        .stats-note {
+            color: #aaa;
+            font-size: 0.85rem;
+        }
+        .players-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .player-card {
+            background: #111;
+            border-radius: 24px;
+            padding: 20px;
+            border-left: 4px solid #ffcc00;
+            transition: transform 0.2s;
+        }
+        .player-name {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .player-stats {
+            display: flex;
+            gap: 20px;
+            margin-top: 12px;
+        }
+        .stat-badge {
+            background: #1e1e1e;
+            border-radius: 40px;
+            padding: 6px 16px;
+            font-size: 0.85rem;
+        }
+        .wins-badge {
+            background: #2a2410;
+            color: #ffd966;
+            border: 1px solid #ffcc0040;
+        }
+        .empty-stats {
+            text-align: center;
+            padding: 40px;
+            color: #aaa;
+        }
+
+        /* Карточки турниров */
+        .section-title {
+            font-size: 2.2rem;
+            margin: 48px 0 32px;
+            border-left: 5px solid #fff;
+            padding-left: 20px;
+        }
+
+        .tournaments-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 32px;
+            margin-bottom: 60px;
+        }
+
+        .tournament-card {
+            background: #111;
+            border-radius: 24px;
+            overflow: hidden;
+            border: 1px solid #222;
+            transition: all 0.2s;
+        }
+        .tournament-card:hover {
+            transform: translateY(-5px);
+            border-color: #444;
+        }
+
+        .card-image {
+            width: 100%;
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            background-color: #1e1e1e;
+            position: relative;
+        }
+        .card-badge {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: #ff4d4d;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .card-content {
+            padding: 20px;
+        }
+        .card-title {
+            font-size: 1.5rem;
+            margin-bottom: 12px;
+        }
+        .card-date, .card-location {
+            color: #aaa;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+        .card-desc {
+            margin: 16px 0;
+            color: #ccc;
+        }
+        .btn-small {
+            background: transparent;
+            border: 1px solid #444;
+            padding: 8px 16px;
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+            font-weight: 500;
+            transition: 0.2s;
+            display: inline-block;
+        }
+        .btn-small:hover {
+            background: white;
+            color: black;
+            border-color: white;
+        }
+
+        /* Админ-панель (модалка) */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: #0f0f0f;
+            max-width: 700px;
+            width: 90%;
+            border-radius: 32px;
+            padding: 32px;
+            border: 1px solid #333;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal input, .modal textarea, .modal select {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0 20px;
+            background: #1e1e1e;
+            border: 1px solid #333;
+            border-radius: 16px;
+            color: white;
+            font-family: inherit;
+        }
+        .admin-item {
+            background: #1a1a1a;
+            margin: 16px 0;
+            padding: 16px;
+            border-radius: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .close {
+            float: right;
+            font-size: 28px;
+            cursor: pointer;
+        }
+        footer {
+            text-align: center;
+            padding: 40px 0;
+            border-top: 1px solid #1e1e1e;
+            margin-top: 40px;
+            color: #666;
+        }
+        .tab-buttons {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 28px;
+            border-bottom: 1px solid #222;
+            padding-bottom: 12px;
+        }
+        .tab-btn {
+            background: none;
+            border: none;
+            color: #aaa;
+            padding: 8px 18px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .tab-btn.active {
+            color: white;
+            border-bottom: 2px solid white;
+        }
+        @media (max-width: 700px) {
+            .hero h1 { font-size: 2rem; }
+            .section-title { font-size: 1.6rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div class="container">
+        <div class="nav">
+            <div class="logo">⚽ MONOFOOT</div>
+            <div class="nav-buttons">
+                <button class="btn-outline" id="adminLoginBtn">Вход для организаторов</button>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main>
+    <section class="hero">
+        <div class="container">
+            <h1>Однодневные футбольные турниры</h1>
+            <p>Интенсив, драйв, честная борьба. Твоя статистика и победы — здесь.</p>
+            <a href="#tournaments" class="btn-primary">Смотреть турниры →</a>
+        </div>
+    </section>
+
+    <div class="container">
+        <!-- Блок статистики игроков -->
+        <div class="stats-section" id="statsSection">
+            <div class="stats-header">
+                <h2 class="stats-title">🏆 Таблица лидеров</h2>
+                <span class="stats-note">по количеству побед на турнирах MONOFOOT</span>
+            </div>
+            <div id="playersStatsList" class="players-grid">
+                <!-- Динамическая загрузка игроков -->
+            </div>
+        </div>
+
+        <h2 class="section-title" id="tournaments">Ближайшие турниры</h2>
+        <div id="tournamentsList" class="tournaments-grid">
+            <!-- Загрузка турниров -->
+        </div>
+    </div>
+</main>
+
+<footer>
+    <div class="container">
+        <p>MONOFOOT — футбольные однодневки. Присоединяйся к сообществу в ВК.</p>
+        <p style="margin-top: 10px;">© 2026 Статистика игроков обновляется организаторами.</p>
+    </div>
+</footer>
+
+<!-- Модальное окно админки -->
+<div id="adminModal" class="modal">
+    <div class="modal-content">
+        <span class="close" id="closeModalBtn">&times;</span>
+        <h2>Панель организатора</h2>
+        <div id="loginForm">
+            <input type="text" id="adminLogin" placeholder="Логин" value="admin">
+            <input type="password" id="adminPassword" placeholder="Пароль">
+            <button id="doLoginBtn" class="btn-primary" style="background: white; color:black;">Войти</button>
+        </div>
+        <div id="adminPanel" style="display:none;">
+            <div class="tab-buttons">
+                <button class="tab-btn active" data-tab="tournamentsTab">Турниры</button>
+                <button class="tab-btn" data-tab="playersTab">Игроки / Статистика</button>
+            </div>
+            <!-- Вкладка Турниры -->
+            <div id="tournamentsTab" class="admin-tab">
+                <h3>➕ Создать турнир</h3>
+                <input type="text" id="tournTitle" placeholder="Название">
+                <input type="text" id="tournDate" placeholder="Дата (например, 20 июня 2026)">
+                <input type="text" id="tournLocation" placeholder="Место">
+                <textarea id="tournDesc" rows="2" placeholder="Описание, формат..."></textarea>
+                <input type="text" id="tournImageUrl" placeholder="URL картинки">
+                <button id="createTournamentBtn" class="btn-primary">➕ Добавить турнир</button>
+                <h3 style="margin-top: 30px;">📋 Список турниров</h3>
+                <div id="adminTournamentsList"></div>
+            </div>
+            <!-- Вкладка Игроки -->
+            <div id="playersTab" class="admin-tab" style="display:none;">
+                <h3>➕ Добавить игрока / Обновить статистику</h3>
+                <input type="text" id="playerName" placeholder="Имя игрока">
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <input type="number" id="playerTournaments" placeholder="Кол-во турниров" value="0">
+                    <input type="number" id="playerWins" placeholder="Кол-во побед" value="0">
+                </div>
+                <button id="addOrUpdatePlayerBtn" class="btn-primary" style="margin-bottom: 16px;">➕ Добавить / Обновить игрока</button>
+                <h3>📊 Рейтинг игроков (управление)</h3>
+                <div id="adminPlayersList"></div>
+                <button id="resetDemoPlayersBtn" class="btn-outline" style="margin-top: 15px;">Сбросить демо-игроков</button>
+            </div>
+            <button id="logoutBtn" class="btn-outline" style="margin-top: 30px;">Выйти</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- Хранилище ----------
+    let tournaments = [];
+    let players = [];   // каждый объект: { id, name, tournamentsCount, winsCount }
+
+    // Загрузка данных из localStorage
+    function loadData() {
+        const storedTournaments = localStorage.getItem('monofoot_tournaments');
+        if (storedTournaments) tournaments = JSON.parse(storedTournaments);
+        else {
+            tournaments = [
+                { id: 1001, title: "MONOFOOT CUP #1", date: "29 мая 2026", location: "Москва, Лужники", description: "Формат 5+1. Призовой фонд", imageUrl: "https://images.unsplash.com/photo-1522778119026-d647f0596c86?w=500&h=300&fit=crop" },
+                { id: 1002, title: "Летний баттл 8x8", date: "5 июня 2026", location: "СПб, Динамо", description: "Однодневный турнир", imageUrl: "https://images.unsplash.com/photo-1459865264687-287d453b4c6f?w=500&h=300&fit=crop" }
+            ];
+        }
+        
+        const storedPlayers = localStorage.getItem('monofoot_players');
+        if (storedPlayers) players = JSON.parse(storedPlayers);
+        else {
+            players = [
+                { id: 1, name: "Алексей Соколов", tournamentsCount: 5, winsCount: 2 },
+                { id: 2, name: "Дмитрий Фомин", tournamentsCount: 4, winsCount: 3 },
+                { id: 3, name: "Игорь Ковальчук", tournamentsCount: 7, winsCount: 1 },
+                { id: 4, name: "Мария Орлова", tournamentsCount: 3, winsCount: 1 }
+            ];
+        }
+        saveAllData(false);
+        renderAllPublic();
+    }
+
+    function saveAllData(render = true) {
+        localStorage.setItem('monofoot_tournaments', JSON.stringify(tournaments));
+        localStorage.setItem('monofoot_players', JSON.stringify(players));
+        if (render) {
+            renderAllPublic();
+            if (isAdminLoggedIn && document.getElementById('adminPanel').style.display === 'block') {
+                renderAdminTournaments();
+                renderAdminPlayers();
+            }
+        }
+    }
+
+    function renderAllPublic() {
+        renderTournamentsPublic();
+        renderPlayersStats();
+    }
+
+    function renderTournamentsPublic() {
+        const container = document.getElementById('tournamentsList');
+        if (!container) return;
+        if (tournaments.length === 0) {
+            container.innerHTML = '<div style="text-align:center; padding:40px;">Турниров пока нет</div>';
+            return;
+        }
+        container.innerHTML = tournaments.map(t => `
+            <div class="tournament-card">
+                <div class="card-image" style="background-image: url('${t.imageUrl || 'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=500&h=200&fit=crop'}');">
+                    <div class="card-badge">Однодневный</div>
+                </div>
+                <div class="card-content">
+                    <h3 class="card-title">${escapeHtml(t.title)}</h3>
+                    <div class="card-date">📅 ${escapeHtml(t.date)}</div>
+                    <div class="card-location">📍 ${escapeHtml(t.location)}</div>
+                    <p class="card-desc">${escapeHtml(t.description.substring(0, 100))}</p>
+                    <button class="btn-small details-btn" data-id="${t.id}">Подробнее</button>
+                </div>
+            </div>
+        `).join('');
+        document.querySelectorAll('.details-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = parseInt(btn.getAttribute('data-id'));
+                const t = tournaments.find(t => t.id === id);
+                if(t) alert(`🏆 ${t.title}\n📅 ${t.date}\n📍 ${t.location}\n\n${t.description}`);
+            });
+        });
+    }
+
+    // Отрисовка ТОП игроков на главной
+    function renderPlayersStats() {
+        const container = document.getElementById('playersStatsList');
+        if (!container) return;
+        if (players.length === 0) {
+            container.innerHTML = '<div class="empty-stats">Нет данных об игроках. Добавьте в админке.</div>';
+            return;
+        }
+        const sorted = [...players].sort((a,b) => b.winsCount - a.winsCount || b.tournamentsCount - a.tournamentsCount);
+        container.innerHTML = sorted.map(p => `
+            <div class="player-card">
+                <div class="player-name">
+                    <span>${escapeHtml(p.name)}</span>
+                    <span style="font-size:0.9rem;">🏅 ${p.winsCount}</span>
+                </div>
+                <div class="player-stats">
+                    <span class="stat-badge">🏟️ Турниров: ${p.tournamentsCount}</span>
+                    <span class="stat-badge wins-badge">🏆 Побед: ${p.winsCount}</span>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // ----- Админка -----
+    let isAdminLoggedIn = false;
+
+    function renderAdminTournaments() {
+        const adminContainer = document.getElementById('adminTournamentsList');
+        if (!adminContainer) return;
+        if (tournaments.length === 0) {
+            adminContainer.innerHTML = '<p>Турниры отсутствуют</p>';
+            return;
+        }
+        adminContainer.innerHTML = tournaments.map(t => `
+            <div class="admin-item">
+                <div><strong>${escapeHtml(t.title)}</strong><br>${escapeHtml(t.date)}</div>
+                <div>
+                    <button class="btn-small edit-tourn" data-id="${t.id}">✏️</button>
+                    <button class="btn-small delete-tourn" data-id="${t.id}" style="background:#a00;">🗑️</button>
+                </div>
+            </div>
+        `).join('');
+        document.querySelectorAll('.edit-tourn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = parseInt(btn.getAttribute('data-id'));
+                const tour = tournaments.find(t => t.id === id);
+                if(tour) {
+                    document.getElementById('tournTitle').value = tour.title;
+                    document.getElementById('tournDate').value = tour.date;
+                    document.getElementById('tournLocation').value = tour.location;
+                    document.getElementById('tournDesc').value = tour.description;
+                    document.getElementById('tournImageUrl').value = tour.imageUrl || '';
+                    window.editTourId = id;
+                    alert("Теперь измените поля и нажмите 'Добавить турнир' для обновления.");
+                }
+            });
+        });
+        document.querySelectorAll('.delete-tourn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = parseInt(btn.getAttribute('data-id'));
+                if(confirm('Удалить турнир?')) {
+                    tournaments = tournaments.filter(t => t.id !== id);
+                    saveAllData(true);
+                    if(isAdminLoggedIn) renderAdminTournaments();
+                }
+            });
+        });
+    }
+
+    function renderAdminPlayers() {
+        const container = document.getElementById('adminPlayersList');
+        if (!container) return;
+        if (players.length === 0) {
+            container.innerHTML = '<p>Нет игроков</p>';
+            return;
+        }
+        container.innerHTML = players.map(p => `
+            <div class="admin-item">
+                <div><strong>${escapeHtml(p.name)}</strong><br>🏟️ ${p.tournamentsCount} | 🏆 ${p.winsCount}</div>
+                <div>
+                    <button class="btn-small edit-player" data-id="${p.id}">📝</button>
+                    <button class="btn-small delete-player" data-id="${p.id}" style="background:#a00;">❌</button>
+                </div>
+            </div>
+        `).join('');
+
+        document.querySelectorAll('.edit-player').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = parseInt(btn.getAttribute('data-id'));
+                const player = players.find(p => p.id === id);
+                if(player) {
+                    document.getElementById('playerName').value = player.name;
+                    document.getElementById('playerTournaments').value = player.tournamentsCount;
+                    document.getElementById('playerWins').value = player.winsCount;
+                    window.editPlayerId = id;
+                    alert("Теперь измените данные и нажмите 'Добавить / Обновить игрока'.");
+                }
+            });
+        });
+        document.querySelectorAll('.delete-player').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = parseInt(btn.getAttribute('data-id'));
+                if(confirm('Удалить игрока из рейтинга?')) {
+                    players = players.filter(p => p.id !== id);
+                    saveAllData(true);
+                    if(isAdminLoggedIn) renderAdminPlayers();
+                }
+            });
+        });
+    }
+
+    // Логика модалки
+    const modal = document.getElementById('adminModal');
+    const loginDiv = document.getElementById('loginForm');
+    const adminPanelDiv = document.getElementById('adminPanel');
+
+    document.getElementById('adminLoginBtn').onclick = () => {
+        modal.style.display = 'flex';
+        if(isAdminLoggedIn) {
+            loginDiv.style.display = 'none';
+            adminPanelDiv.style.display = 'block';
+            renderAdminTournaments();
+            renderAdminPlayers();
+        } else {
+            loginDiv.style.display = 'block';
+            adminPanelDiv.style.display = 'none';
+        }
+    };
+    document.getElementById('closeModalBtn').onclick = () => modal.style.display = 'none';
+    window.onclick = (e) => { if(e.target === modal) modal.style.display = 'none'; };
+
+    document.getElementById('doLoginBtn').onclick = () => {
+        const login = document.getElementById('adminLogin').value;
+        const pass = document.getElementById('adminPassword').value;
+        if(login === 'admin' && pass === 'football2026') {
+            isAdminLoggedIn = true;
+            loginDiv.style.display = 'none';
+            adminPanelDiv.style.display = 'block';
+            renderAdminTournaments();
+            renderAdminPlayers();
+        } else alert('Неверный логин/пароль');
+    };
+    document.getElementById('logoutBtn').onclick = () => {
+        isAdminLoggedIn = false;
+        loginDiv.style.display = 'block';
+        adminPanelDiv.style.display = 'none';
+        modal.style.display = 'none';
+    };
+
+    // Табы в админке
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('tournamentsTab').style.display = btn.getAttribute('data-tab') === 'tournamentsTab' ? 'block' : 'none';
+            document.getElementById('playersTab').style.display = btn.getAttribute('data-tab') === 'playersTab' ? 'block' : 'none';
+        });
+    });
+
+    // Создание / обновление турнира
+    document.getElementById('createTournamentBtn').addEventListener('click', () => {
+        const title = document.getElementById('tournTitle').value.trim();
+        const date = document.getElementById('tournDate').value.trim();
+        const loc = document.getElementById('tournLocation').value.trim();
+        const desc = document.getElementById('tournDesc').value.trim();
+        const img = document.getElementById('tournImageUrl').value.trim();
+        if(!title || !date || !loc) { alert("Заполните название, дату и место"); return; }
+        if(window.editTourId) {
+            const idx = tournaments.findIndex(t => t.id === window.editTourId);
+            if(idx !== -1) {
+                tournaments[idx] = { ...tournaments[idx], title, date, location: loc, description: desc, imageUrl: img };
+                window.editTourId = null;
+                saveAllData(true);
+                alert("Турнир обновлён");
+            }
+        } else {
+            const newId = Date.now();
+            tournaments.push({ id: newId, title, date, location: loc, description: desc, imageUrl: img || "https://images.unsplash.com/photo-1522778119026-d647f0596c86?w=500&h=300&fit=crop" });
+            saveAllData(true);
+            alert("Турнир добавлен");
+        }
+        document.getElementById('tournTitle').value = '';
+        document.getElementById('tournDate').value = '';
+        document.getElementById('tournLocation').value = '';
+        document.getElementById('tournDesc').value = '';
+        document.getElementById('tournImageUrl').value = '';
+        if(isAdminLoggedIn) renderAdminTournaments();
+    });
+
+    // Добавление / обновление игрока
+    document.getElementById('addOrUpdatePlayerBtn').addEventListener('click', () => {
+        const name = document.getElementById('playerName').value.trim();
+        const tCount = parseInt(document.getElementById('playerTournaments').value) || 0;
+        const wCount = parseInt(document.getElementById('playerWins').value) || 0;
+        if(!name) { alert("Введите имя игрока"); return; }
+        if(window.editPlayerId) {
+            const idx = players.findIndex(p => p.id === window.editPlayerId);
+            if(idx !== -1) {
+                players[idx] = { ...players[idx], name, tournamentsCount: tCount, winsCount: wCount };
+                window.editPlayerId = null;
+                saveAllData(true);
+                alert("Данные игрока обновлены");
+            }
+        } else {
+            const existing = players.find(p => p.name.toLowerCase() === name.toLowerCase());
+            if(existing) {
+                existing.tournamentsCount = tCount;
+                existing.winsCount = wCount;
+                saveAllData(true);
+                alert("Статистика игрока обновлена");
+            } else {
+                const newId = Date.now();
+                players.push({ id: newId, name, tournamentsCount: tCount, winsCount: wCount });
+                saveAllData(true);
+                alert("Игрок добавлен в рейтинг");
+            }
+        }
+        document.getElementById('playerName').value = '';
+        document.getElementById('playerTournaments').value = '0';
+        document.getElementById('playerWins').value = '0';
+        if(isAdminLoggedIn) renderAdminPlayers();
+    });
+
+    document.getElementById('resetDemoPlayersBtn')?.addEventListener('click', () => {
+        if(confirm("Сбросить демо-список игроков? Все текущие данные будут заменены.")) {
+            players = [
+                { id: 1, name: "Алексей Соколов", tournamentsCount: 5, winsCount: 2 },
+                { id: 2, name: "Дмитрий Фомин", tournamentsCount: 4, winsCount: 3 },
+                { id: 3, name: "Игорь Ковальчук", tournamentsCount: 7, winsCount: 1 },
+                { id: 4, name: "Мария Орлова", tournamentsCount: 3, winsCount: 1 }
+            ];
+            saveAllData(true);
+            if(isAdminLoggedIn) renderAdminPlayers();
+        }
+    });
+
+    function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m) { return m === '&' ? '&amp;' : (m === '<' ? '&lt;' : '&gt;'); }); }
+
+    loadData();
+</script>
+</body>
+</html>
